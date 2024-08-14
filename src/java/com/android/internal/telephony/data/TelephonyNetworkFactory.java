@@ -84,9 +84,6 @@ public class TelephonyNetworkFactory extends NetworkFactory {
     @NonNull
     private final FeatureFlags mFlags;
 
-    private static final int PRIMARY_SLOT = 0;
-    private static final int SECONDARY_SLOT = 1;
-
     /**
      * Constructor
      *
@@ -167,15 +164,6 @@ public class TelephonyNetworkFactory extends NetworkFactory {
                 .addEnterpriseId(NetworkCapabilities.NET_ENTERPRISE_ID_5)
                 .setNetworkSpecifier(new TelephonyNetworkSpecifier.Builder()
                 .setSubscriptionId(subscriptionId).build());
-
-        if (mFlags.satelliteInternet()) {
-            // TODO: b/328622096 remove the try/catch
-            try {
-                builder.addTransportType(NetworkCapabilities.TRANSPORT_SATELLITE);
-            } catch (IllegalArgumentException exception) {
-                log("TRANSPORT_SATELLITE is not supported.");
-            }
-        }
 
         return builder.build();
     }
@@ -284,15 +272,6 @@ public class TelephonyNetworkFactory extends NetworkFactory {
         Message msg = mInternalHandler.obtainMessage(EVENT_NETWORK_REQUEST);
         msg.obj = networkRequest;
         msg.sendToTarget();
-    }
-
-    private boolean isNetworkCapabilityEims(NetworkRequest networkRequest) {
-        return networkRequest.hasCapability(
-            android.net.NetworkCapabilities.NET_CAPABILITY_EIMS);
-    }
-
-    private boolean isSimPresentInSecondarySlot() {
-        return TelephonyManager.getDefault().hasIccCard(SECONDARY_SLOT);
     }
 
     private void onNeedNetworkFor(@NonNull Message msg) {
